@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Relix Core — Video Editing, Motion &amp; Design</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=JetBrains+Mono:wght@400;500;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0a0c0f;
+    --panel:#12151a;
+    --panel-2:#181c22;
+    --ink:#edeef0;
+    --muted:#8d949c;
+    --line:rgba(255,255,255,0.08);
+    --teal:#3ed6c4;
+    --amber:#e0954c;
+    --radius:2px;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    background:var(--bg);
+    color:var(--ink);
+    font-family:'Inter',sans-serif;
+    overflow-x:hidden;
+    -webkit-font-smoothing:antialiased;
+  }
+  ::selection{background:var(--teal);color:#0a0c0f;}
+
+  a{color:inherit;text-decoration:none;}
+  .mono{font-family:'JetBrains Mono',monospace;}
+  .display{font-family:'Anton',sans-serif;font-weight:400;text-transform:uppercase;letter-spacing:0.01em;}
+
+  @media (prefers-reduced-motion: reduce){
+    html{scroll-behavior:auto;}
+    *{animation-duration:0.01ms !important; transition-duration:0.01ms !important;}
+  }
+
+  /* ---------- NAV ---------- */
+  nav{
+    position:fixed;top:0;left:0;right:0;z-index:100;
+    display:flex;justify-content:space-between;align-items:center;
+    padding:22px 5vw;
+    mix-blend-mode:difference;
+  }
+  .nav-mark{font-family:'Anton',sans-serif;font-size:1.1rem;letter-spacing:0.04em;}
+  .nav-links{display:flex;gap:28px;font-family:'JetBrains Mono',monospace;font-size:0.75rem;letter-spacing:0.06em;text-transform:uppercase;}
+  .nav-links a{opacity:0.75;transition:opacity 0.2s;}
+  .nav-links a:hover{opacity:1;}
+  @media (max-width:640px){.nav-links{display:none;}}
+
+  /* ---------- HERO / DEPTH STACK ---------- */
+  .hero{
+    position:relative;
+    height:100vh;
+    min-height:640px;
+    display:flex;
+    align-items:flex-end;
+    overflow:hidden;
+    background:#08090b;
+  }
+  .plane{
+    position:absolute;inset:0;
+    will-change:transform;
+  }
+  .plane-grid{
+    background-image:
+      linear-gradient(rgba(255,255,255,0.045) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,0.045) 1px, transparent 1px);
+    background-size:64px 64px;
+    opacity:0.5;
+  }
+  .plane-glow{
+    background:
+      radial-gradient(ellipse 60% 45% at 22% 30%, rgba(62,214,196,0.16), transparent 60%),
+      radial-gradient(ellipse 50% 40% at 82% 70%, rgba(224,149,76,0.13), transparent 60%);
+    filter:blur(2px);
+  }
+  .plane-frame{
+    display:flex;align-items:center;justify-content:center;
+  }
+  .frame-box{
+    width:min(70vw,760px);
+    aspect-ratio:16/9;
+    border:1px solid var(--line);
+    position:relative;
+  }
+  .frame-box::before,.frame-box::after{
+    content:'';position:absolute;width:14px;height:14px;border-color:var(--teal);
+  }
+  .frame-box::before{top:-1px;left:-1px;border-top:2px solid var(--teal);border-left:2px solid var(--teal);}
+  .frame-box::after{bottom:-1px;right:-1px;border-bottom:2px solid var(--amber);border-right:2px solid var(--amber);}
+
+  .hero-content{
+    position:relative;z-index:5;
+    padding:0 5vw 8vh;
+    width:100%;
+  }
+  .hero-eyebrow{
+    font-size:0.75rem;letter-spacing:0.12em;color:var(--teal);
+    margin-bottom:18px;display:flex;align-items:center;gap:10px;
+  }
+  .hero-eyebrow::before{content:'';width:26px;height:1px;background:var(--teal);}
+  .hero-title{
+    font-size:clamp(2.6rem,7.5vw,6.2rem);
+    line-height:0.92;
+    color:var(--ink);
+  }
+  .hero-title span{color:transparent;-webkit-text-stroke:1px var(--ink);}
+  .hero-sub{
+    margin-top:22px;
+    max-width:520px;
+    color:var(--muted);
+    font-size:1rem;
+    line-height:1.6;
+  }
+  .hero-meta{
+    margin-top:36px;
+    display:flex;gap:32px;flex-wrap:wrap;
+    font-size:0.72rem;
+    color:var(--muted);
+    letter-spacing:0.05em;
+  }
+  .hero-meta b{color:var(--ink);font-weight:500;}
+
+  .scroll-cue{
+    position:absolute;bottom:28px;right:5vw;z-index:5;
+    font-size:0.68rem;color:var(--muted);letter-spacing:0.08em;
+    writing-mode:vertical-rl;
+    display:flex;align-items:center;gap:10px;
+  }
+  .scroll-cue::after{content:'';width:1px;height:36px;background:var(--muted);}
+
+  /* ---------- SECTION SHELL ---------- */
+  section{padding:120px 5vw;position:relative;}
+  .section-head{
+    display:flex;justify-content:space-between;align-items:flex-end;
+    margin-bottom:56px;flex-wrap:wrap;gap:16px;
+    border-bottom:1px solid var(--line);
+    padding-bottom:24px;
+  }
+  .tc{
+    font-size:0.72rem;color:var(--teal);letter-spacing:0.06em;display:block;margin-bottom:10px;
+  }
+  .section-title{font-size:clamp(1.8rem,3.6vw,2.8rem);}
+  .section-note{max-width:340px;color:var(--muted);font-size:0.88rem;line-height:1.6;}
+
+  /* ---------- STRIP (tools) ---------- */
+  .strip{
+    padding:36px 5vw;
+    border-top:1px solid var(--line);border-bottom:1px solid var(--line);
+    display:flex;gap:0;overflow:hidden;background:var(--panel);
+  }
+  .strip-track{display:flex;gap:56px;animation:scroll-left 32s linear infinite;white-space:nowrap;}
+  .strip:hover .strip-track{animation-play-state:paused;}
+  @keyframes scroll-left{from{transform:translateX(0);}to{transform:translateX(-50%);}}
+  .strip-item{font-family:'JetBrains Mono',monospace;font-size:0.85rem;color:var(--muted);display:flex;align-items:center;gap:56px;}
+  .strip-item b{color:var(--ink);font-weight:500;}
+  .dot{width:4px;height:4px;background:var(--teal);border-radius:50%;display:inline-block;margin-left:56px;}
+
+  /* ---------- WORK GRID ---------- */
+  .filters{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:44px;}
+  .filter-btn{
+    font-family:'JetBrains Mono',monospace;font-size:0.72rem;letter-spacing:0.04em;
+    padding:9px 16px;border:1px solid var(--line);color:var(--muted);
+    background:transparent;cursor:pointer;border-radius:var(--radius);
+    transition:all 0.2s;text-transform:uppercase;
+  }
+  .filter-btn:hover{color:var(--ink);border-color:var(--ink);}
+  .filter-btn.active{color:#08090b;background:var(--teal);border-color:var(--teal);}
+
+  .grid{
+    display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:1px;
+    background:var(--line);border:1px solid var(--line);
+  }
+  .card{
+    background:var(--panel);padding:32px 28px;position:relative;overflow:hidden;
+    transition:background 0.3s;
+    min-height:230px;display:flex;flex-direction:column;justify-content:space-between;
+  }
+  .card::before{
+    content:'';position:absolute;inset:0;
+    background:linear-gradient(135deg, rgba(62,214,196,0.06), rgba(224,149,76,0.05));
+    backdrop-filter:blur(0px);
+    opacity:0;transition:opacity 0.3s;
+  }
+  .card:hover{background:var(--panel-2);}
+  .card:hover::before{opacity:1;}
+  .card-tc{font-size:0.68rem;color:var(--amber);letter-spacing:0.05em;}
+  .card-cat{font-size:0.68rem;color:var(--muted);letter-spacing:0.08em;text-transform:uppercase;margin-top:6px;}
+  .card-title{font-size:1.35rem;margin-top:20px;line-height:1.25;position:relative;z-index:2;}
+  .card-desc{color:var(--muted);font-size:0.85rem;margin-top:10px;line-height:1.55;position:relative;z-index:2;}
+  .card-foot{margin-top:22px;display:flex;justify-content:space-between;align-items:center;position:relative;z-index:2;}
+  .card-tag{font-family:'JetBrains Mono',monospace;font-size:0.68rem;color:var(--teal);}
+  .card-arrow{width:26px;height:26px;border:1px solid var(--line);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:0.8rem;transition:all 0.25s;}
+  .card:hover .card-arrow{border-color:var(--teal);color:var(--teal);transform:rotate(45deg);}
+  .card[data-cat]{cursor:pointer;}
+  .card.hidden{display:none;}
+
+  /* ---------- ABOUT ---------- */
+  .about-grid{display:grid;grid-template-columns:1fr 1fr;gap:60px;}
+  @media (max-width:800px){.about-grid{grid-template-columns:1fr;}}
+  .about-text p{color:var(--muted);font-size:1rem;line-height:1.75;margin-bottom:18px;}
+  .about-text p b{color:var(--ink);font-weight:600;}
+  .stack-list{display:flex;flex-direction:column;gap:0;border-top:1px solid var(--line);}
+  .stack-row{
+    display:flex;justify-content:space-between;padding:16px 0;border-bottom:1px solid var(--line);
+    font-family:'JetBrains Mono',monospace;font-size:0.82rem;
+  }
+  .stack-row span:first-child{color:var(--muted);}
+  .stack-row span:last-child{color:var(--ink);text-align:right;}
+
+  /* ---------- CONTACT ---------- */
+  .contact{
+    background:var(--panel);
+    border-top:1px solid var(--line);
+    text-align:left;
+  }
+  .contact-title{font-size:clamp(2.2rem,6vw,4.5rem);line-height:0.95;max-width:900px;}
+  .contact-title .accent{color:var(--teal);}
+  .contact-row{display:flex;gap:40px;flex-wrap:wrap;margin-top:44px;}
+  .contact-link{
+    font-family:'JetBrains Mono',monospace;font-size:0.85rem;
+    padding-bottom:6px;border-bottom:1px solid var(--line);
+    display:flex;align-items:center;gap:10px;
+  }
+  .contact-link:hover{border-color:var(--teal);color:var(--teal);}
+
+  footer{
+    padding:28px 5vw;display:flex;justify-content:space-between;
+    font-family:'JetBrains Mono',monospace;font-size:0.68rem;color:var(--muted);
+    border-top:1px solid var(--line);flex-wrap:wrap;gap:10px;
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-mark">RELIX CORE</div>
+  <div class="nav-links">
+    <a href="#work">Work</a>
+    <a href="#about">About</a>
+    <a href="#contact">Contact</a>
+  </div>
+</nav>
+
+<header class="hero" id="hero">
+  <div class="plane plane-grid" data-speed="0.15"></div>
+  <div class="plane plane-glow" data-speed="0.3"></div>
+  <div class="plane plane-frame" data-speed="0.5"><div class="frame-box"></div></div>
+  <div class="hero-content">
+    <div class="hero-eyebrow mono">PORTFOLIO — VIDEO / MOTION / DESIGN</div>
+    <h1 class="hero-title display">EDITED FOR<br><span>IMPACT.</span></h1>
+    <p class="hero-sub">Victor — video editor and motion designer running Relix Core. Documentary, short-form, long-form, motion graphics, and graphic design, built around a parallax-driven, cinematic visual language.</p>
+    <div class="hero-meta mono">
+      <div><b>Based</b> — Available worldwide</div>
+      <div><b>Focus</b> — Edit / Motion / Design / Tech</div>
+      <div><b>Status</b> — Open for projects</div>
+    </div>
+  </div>
+  <div class="scroll-cue mono">SCROLL</div>
+</header>
+
+<div class="strip">
+  <div class="strip-track">
+    <div class="strip-item"><b>After Effects</b><span class="dot"></span></div>
+    <div class="strip-item"><b>Premiere Pro</b><span class="dot"></span></div>
+    <div class="strip-item"><b>DaVinci Resolve</b><span class="dot"></span></div>
+    <div class="strip-item"><b>CapCut</b><span class="dot"></span></div>
+    <div class="strip-item"><b>Blender</b><span class="dot"></span></div>
+    <div class="strip-item"><b>ElevenLabs</b><span class="dot"></span></div>
+    <div class="strip-item"><b>Epidemic Sound</b><span class="dot"></span></div>
+    <!-- duplicate for seamless loop -->
+    <div class="strip-item"><b>After Effects</b><span class="dot"></span></div>
+    <div class="strip-item"><b>Premiere Pro</b><span class="dot"></span></div>
+    <div class="strip-item"><b>DaVinci Resolve</b><span class="dot"></span></div>
+    <div class="strip-item"><b>CapCut</b><span class="dot"></span></div>
+    <div class="strip-item"><b>Blender</b><span class="dot"></span></div>
+    <div class="strip-item"><b>ElevenLabs</b><span class="dot"></span></div>
+    <div class="strip-item"><b>Epidemic Sound</b><span class="dot"></span></div>
+  </div>
+</div>
+
+<section id="work">
+  <div class="section-head">
+    <div>
+      <span class="tc mono">00:00:01:00 — SELECTED WORK</span>
+      <h2 class="section-title display">The Reel</h2>
+    </div>
+    <p class="section-note">Every card below is a slot — swap in your own thumbnail, embed link, and description as projects go live.</p>
+  </div>
+
+  <div class="filters mono">
+    <button class="filter-btn active" data-filter="all">All Work</button>
+    <button class="filter-btn" data-filter="documentary">Documentary</button>
+    <button class="filter-btn" data-filter="short">Short-Form / Reels</button>
+    <button class="filter-btn" data-filter="long">Long-Form</button>
+    <button class="filter-btn" data-filter="motion">Motion Graphics</button>
+    <button class="filter-btn" data-filter="design">Graphic Design</button>
+    <button class="filter-btn" data-filter="tech">Tech / Dev</button>
+  </div>
+
+  <div class="grid" id="work-grid">
+    <div class="card" data-cat="documentary">
+      <div>
+        <span class="card-tc mono">00:12:04:18</span>
+        <div class="card-cat mono">Documentary</div>
+        <div class="card-title">Parallax Documentary Edit</div>
+        <div class="card-desc">4-plane depth-stacked compositing, portal transitions, and wide-angle camera simulation for a cinematic historical documentary.</div>
+      </div>
+      <div class="card-foot">
+        <span class="card-tag mono">AE · Premiere</span>
+        <div class="card-arrow">→</div>
+      </div>
+    </div>
+
+    <div class="card" data-cat="documentary">
+      <div>
+        <span class="card-tc mono">00:08:41:02</span>
+        <div class="card-cat mono">Documentary</div>
+        <div class="card-title">WWII Story Documentary</div>
+        <div class="card-desc">Full virtual edit script with per-scene AI image direction, AE parallax layer breakdowns, and scored SFX pass.</div>
+      </div>
+      <div class="card-foot">
+        <span class="card-tag mono">AE · Resolve</span>
+        <div class="card-arrow">→</div>
+      </div>
+    </div>
+
+    <div class="card" data-cat="short">
+      <div>
+        <span class="card-tc mono">00:00:32:10</span>
+        <div class="card-cat mono">Short-Form / Reels</div>
+        <div class="card-title">Social Reel Cutdown</div>
+        <div class="card-desc">Fast-paced vertical edit optimized for retention — captioning, pacing, and hook-first structure for social feeds.</div>
+      </div>
+      <div class="card-foot">
+        <span class="card-tag mono">CapCut · Premiere</span>
+        <div class="card-arrow">→</div>
+      </div>
+    </div>
+
+    <div class="card" data-cat="long">
+      <div>
+        <span class="card-tc mono">00:24:15:00</span>
+        <div class="card-cat mono">Long-Form</div>
+        <div class="card-title">Talking-Head / Long-Form Cut</div>
+        <div class="card-desc">Full-length interview and narrative edit — pacing, B-roll layering, and clean UI-style graphics for extended viewing.</div>
+      </div>
+      <div class="card-foot">
+        <span class="card-tag mono">Premiere</span>
+        <div class="card-arrow">→</div>
+      </div>
+    </div>
+
+    <div class="card" data-cat="motion">
+      <div>
+        <span class="card-tc mono">00:00:15:06</span>
+        <div class="card-cat mono">Motion Graphics</div>
+        <div class="card-title">SaaS Promo Animation</div>
+        <div class="card-desc">Motion graphics package for a SaaS product launch — UI animation, kinetic type, and a clean brand-forward finish.</div>
+      </div>
+      <div class="card-foot">
+        <span class="card-tag mono">After Effects</span>
+        <div class="card-arrow">→</div>
+      </div>
+    </div>
+
+    <div class="card" data-cat="design">
+      <div>
+        <span class="card-tc mono">PRINT · 24pp</span>
+        <div class="card-cat mono">Graphic Design</div>
+        <div class="card-title">Academy Brochure — A6, 24pp</div>
+        <div class="card-desc">Full print layout for a student outreach programme brochure, from grid system through print-ready export.</div>
+      </div>
+      <div class="card-foot">
+        <span class="card-tag mono">Print Design</span>
+        <div class="card-arrow">→</div>
+      </div>
+    </div>
+
+    <div class="card" data-cat="tech">
+      <div>
+        <span class="card-tc mono">SCRIPT</span>
+        <div class="card-cat mono">Tech / Dev</div>
+        <div class="card-title">Custom AE ScriptUI Tools</div>
+        <div class="card-desc">JSX-based After Effects panels built to speed up recurring compositing and parallax-build workflows.</div>
+      </div>
+      <div class="card-foot">
+        <span class="card-tag mono">JSX · AE SDK</span>
+        <div class="card-arrow">→</div>
+      </div>
+    </div>
+
+    <div class="card" data-cat="tech">
+      <div>
+        <span class="card-tc mono">PROTOTYPE</span>
+        <div class="card-cat mono">Tech / Dev</div>
+        <div class="card-title">Browser-Based Transition Engine</div>
+        <div class="card-desc">React/CSS/Canvas prototype exploring a brush-paint reveal transition — an AE-equivalent workflow built for the web.</div>
+      </div>
+      <div class="card-foot">
+        <span class="card-tag mono">React · Canvas</span>
+        <div class="card-arrow">→</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="about">
+  <div class="section-head">
+    <div>
+      <span class="tc mono">00:00:02:00 — ABOUT</span>
+      <h2 class="section-title display">The Edit Bay</h2>
+    </div>
+  </div>
+  <div class="about-grid">
+    <div class="about-text">
+      <p>I'm <b>Victor</b>, a freelance video editor and motion designer running <b>Relix Core</b> — a media agency covering video editing, motion graphics, graphic design, web development, photography, and cinematography.</p>
+      <p>My work spans the full range: cinematic <b>parallax documentary</b> edits with 4-plane depth stacking and portal transitions, fast <b>short-form and reel</b> cuts built for retention, <b>long-form and talking-head</b> content, <b>SaaS promo</b> motion graphics, and print/graphic design work.</p>
+      <p>On the technical side, I build custom <b>After Effects ScriptUI tools</b> in JSX to speed up recurring workflows, and prototype browser-based transition systems as a web-native alternative to AE compositing.</p>
+    </div>
+    <div class="stack-list mono">
+      <div class="stack-row"><span>Editing</span><span>Premiere Pro · DaVinci Resolve · CapCut</span></div>
+      <div class="stack-row"><span>Motion</span><span>After Effects · Custom JSX tooling</span></div>
+      <div class="stack-row"><span>3D</span><span>Blender</span></div>
+      <div class="stack-row"><span>Audio</span><span>ElevenLabs · Epidemic Sound</span></div>
+      <div class="stack-row"><span>Web / Tech</span><span>React · CSS · Canvas prototyping</span></div>
+      <div class="stack-row"><span>Agency</span><span>Relix Core — edit / design / dev / photo</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="contact" id="contact">
+  <span class="tc mono">00:00:03:00 — GET IN TOUCH</span>
+  <h2 class="contact-title display">Let's cut<br>something <span class="accent">worth watching.</span></h2>
+  <div class="contact-row">
+    <a class="contact-link" href="mailto:hello@relixcore.com">EMAIL →</a>
+    <a class="contact-link" href="#">INSTAGRAM →</a>
+    <a class="contact-link" href="#">VIMEO REEL →</a>
+    <a class="contact-link" href="#">LINKEDIN →</a>
+  </div>
+</section>
+
+<footer>
+  <div>© 2026 RELIX CORE</div>
+  <div>DESIGNED &amp; BUILT FOR EDITORS</div>
+</footer>
+
+<script>
+  // Parallax depth-stack on hero
+  const planes = document.querySelectorAll('.plane');
+  const hero = document.getElementById('hero');
+  function onScroll(){
+    const y = window.scrollY;
+    if(y < window.innerHeight * 1.2){
+      planes.forEach(p=>{
+        const speed = parseFloat(p.dataset.speed);
+        p.style.transform = `translateY(${y*speed}px)`;
+      });
+    }
+  }
+  window.addEventListener('scroll', onScroll, {passive:true});
+
+  // Filter logic
+  const buttons = document.querySelectorAll('.filter-btn');
+  const cards = document.querySelectorAll('#work-grid .card');
+  buttons.forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      buttons.forEach(b=>b.classList.remove('active'));
+      btn.classList.add('active');
+      const filter = btn.dataset.filter;
+      cards.forEach(card=>{
+        if(filter === 'all' || card.dataset.cat === filter){
+          card.classList.remove('hidden');
+        } else {
+          card.classList.add('hidden');
+        }
+      });
+    });
+  });
+</script>
+
+</body>
+</html>
